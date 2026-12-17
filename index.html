@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUNNY X GOJO LOUD — Voice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07080F;
+      --surface: #111424;
+      --surface-2: #181C33;
+      --cyan: #00E5FF;
+      --purple: #9D4EDD;
+      --lime: #4ADE80;
+      --coral: #FF5C77;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      border: 3px solid #000;
+      outline: 1.5px solid rgba(0, 229, 255, 0.35);
+      border-radius: 14px;
+      box-shadow: 5px 5px 0 #9D4EDD;
+    }
+    .card-admin {
+      background: linear-gradient(135deg, #0D1B2A 0%, #16102A 100%);
+      border: 3px solid var(--cyan);
+      border-radius: 14px;
+      box-shadow: 5px 5px 0 #000;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 2.5px solid #000;
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 #000;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { transform: translate(-1.5px, -1.5px); box-shadow: 4.5px 4.5px 0 #000; }
+    .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+    .btn-cyan { background: var(--cyan); color: #000; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-lime { background: var(--lime); color: #000; }
+    .btn-coral { background: var(--coral); color: #fff; }
+    .btn-dark { background: var(--surface-2); color: var(--text); }
+
+    .input {
+      width: 100%;
+      background: #0A0C18;
+      color: var(--text);
+      border: 2.5px solid #000;
+      outline: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      box-shadow: 3px 3px 0 #000;
+    }
+    .input:focus { outline: 2px solid var(--cyan); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border: 2px solid #000;
+      box-shadow: 2px 2px 0 #000;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.18), transparent 45%),
+        var(--bg);
+    }
+    .login-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 920px;
+    }
+    @media (max-width: 720px) { .login-grid { grid-template-columns: 1fr; } }
+
+    header {
+      background: var(--surface);
+      border-bottom: 3px solid #000;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .rack {
+      background: #0B0E1A;
+      border-bottom: 3px solid #000;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .slots { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+    .toast {
+      padding: 10px 14px;
+      border: 2.5px solid #000;
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 #000;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .toast-ok { background: var(--lime); color: #000; }
+    .toast-err { background: var(--coral); color: #fff; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+    th { color: var(--cyan); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN PORTAL ==================== -->
+  <section id="loginView" class="login-wrap">
+    <div style="text-align:center; margin-bottom:24px;">
+      <div class="badge" style="background:var(--surface-2); color:var(--cyan); margin-bottom:10px; font-size:11px; padding:5px 12px;">
+        ⚡ GOJO LOUD • GITHUB PAGES HUB
+      </div>
+      <h1 style="font-size:clamp(28px, 6vw, 46px); font-weight:900; letter-spacing:-0.02em;">
+        BUNNY X <span style="color:var(--cyan);">GOJO</span> <span style="color:var(--purple);">LOUD</span>
+      </h1>
+      <p style="color:var(--muted); font-size:14px; margin-top:6px;">
+        Clean, grabber-free Voice Studio &amp; License Key Hub.
+      </p>
+    </div>
+
+    <div id="loginError" class="toast toast-err hidden" style="max-width:920px; width:100%; margin-bottom:16px;"></div>
+
+    <div class="login-grid">
+      <!-- Client Portal -->
+      <div class="card" style="padding:24px; display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge" style="background:var(--purple); color:#fff;">🔑 Client Key</span>
+          <span class="mono" style="font-size:11px; color:var(--muted);">PORTAL 01</span>
+        </div>
+        <div>
+          <h2 style="font-size:22px; font-weight:900;">USER / CLIENT LOGIN</h2>
+          <p style="color:var(--muted); font-size:13px; margin-top:4px;">Enter your GOJO license key to unlock your slots.</p>
+        </div>
+        <div style="background:#0B0E1A; border:2px solid #000; border-radius:10px; padding:12px; font-size:12px; display:grid; gap:6px;">
+          <div>✅ Multi-Slot Voice Studio</div>
+          <div>✅ Instant Soundboard Controls</div>
+          <div>✅ 100% Clean &amp; Grabber-Free</div>
+        </div>
+        <div style="display:grid; gap:8px;">
+          <label class="mono" style="font-size:11px; font-weight:800; color:var(--cyan);">ENTER LICENSE KEY:</label>
+          <input id="clientKeyInput" class="input mono" placeholder="GOJO-XXXX-XXXX" style="text-align:center; text-transform:uppercase;" />
+          <button class="btn btn-purple" style="padding:12px;" onclick="loginClient()">Unlock Client Console →</button>
+        </div>
+      </div>
+
+      <!-- Admin Portal -->
+      <div class="card-admin" style="padding:24px; display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge" style="background:var(--cyan); color:#000;">👑 Superadmin</span>
+          <span class="mono" style="font-size:11px; color:var(--cyan);">PORTAL 02</span>
+        </div>
+        <div>
+          <h2 style="font-size:22px; font-weight:900;">GOJO ADMIN PORTAL</h2>
+          <p style="color:var(--muted); font-size:13px; margin-top:4px;">Generate customer keys, revoke access, &amp; unlock 300% boost.</p>
+        </div>
+        <div style="background:#0B0E1A; border:2px solid #000; border-radius:10px; padding:12px; font-size:12px; display:grid; gap:6px;">
+          <div>⚡ Generate &amp; Revoke Keys</div>
+          <div>⚡ Optional Firebase 24/7 Cloud Sync</div>
+          <div>⚡ 300% Overdrive Volume Ceiling</div>
+        </div>
+        <div style="display:grid; gap:8px;">
+          <label class="mono" style="font-size:11px; font-weight:800; color:var(--cyan);">ADMIN ID:</label>
+          <input id="adminIdInput" class="input" value="gojo" />
+          <label class="mono" style="font-size:11px; font-weight:800; color:var(--cyan);">ADMIN PASSWORD:</label>
+          <input id="adminPassInput" type="password" class="input" placeholder="Default: gojo123" />
+          <button class="btn btn-cyan" style="padding:12px;" onclick="loginAdmin()">Enter As Gojo Admin →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STUDIO & ADMIN VIEW ==================== -->
+  <section id="studioView" class="hidden">
+    <header>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="btn btn-cyan" style="width:38px; height:38px; padding:0; font-size:18px; pointer-events:none;">∞</div>
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:900; font-size:15px;">GOJO VOICE STUDIO</span>
+            <span id="roleBadge" class="badge" style="background:var(--cyan); color:#000;">👑 ADMIN 300%</span>
+          </div>
+          <div class="mono" style="font-size:10px; color:var(--muted);">BUNNY X GOJO LOUD • GITHUB PAGES</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="tabStudioBtn" class="btn btn-cyan" style="padding:8px 12px; font-size:12px;" onclick="switchTab('studio')">Studio</button>
+        <button id="tabKeysBtn" class="btn btn-dark hidden" style="padding:8px 12px; font-size:12px;" onclick="switchTab('keys')">Keys &amp; Admin</button>
+        <button class="btn btn-coral" style="padding:8px 12px; font-size:12px;" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="rack">
+      <div class="slots" id="slotBar"></div>
+      <div style="display:flex; gap:8px;">
+        <button id="modeIndBtn" class="btn btn-cyan" style="padding:6px 10px; font-size:11px;" onclick="setMode('individual')">Individual</button>
+        <button id="modeJointBtn" class="btn btn-dark" style="padding:6px 10px; font-size:11px;" onclick="setMode('joint')">Joint Sync</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="toastBox" class="toast toast-ok hidden"></div>
+
+      <!-- STUDIO TAB -->
+      <div id="studioTab" class="card" style="padding:20px; display:grid; gap:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid rgba(255,255,255,0.08); padding-bottom:12px;">
+          <div>
+            <h2 id="slotTitle" style="font-size:20px; font-weight:900;">SLOT 01 • GOJO AUDIO STUDIO</h2>
+            <p id="modeDesc" style="font-size:12px; color:var(--muted);">Mode: Individual Player</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; background:#0B0E1A; border:2px solid #000; padding:8px 12px; border-radius:10px;">
+            <span class="mono" style="font-size:12px; font-weight:800;">VOL</span>
+            <input id="volSlider" type="range" min="0" max="300" value="100" oninput="document.getElementById('volVal').textContent = this.value + '%'" />
+            <span id="volVal" class="mono" style="font-size:12px; font-weight:900; color:var(--cyan); width:42px;">100%</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div style="background:#0B0E1A; border:2px solid #000; border-radius:12px; padding:14px; display:grid; gap:10px;">
+            <h4 style="font-size:13px; font-weight:900; color:var(--lime);">LOCAL SOUND PREVIEW</h4>
+            <input id="audioFileInput" type="file" accept="audio/*" class="input" style="font-size:12px;" />
+            <audio id="localPlayer" controls style="width:100%; height:36px;"></audio>
+            <p style="font-size:11px; color:var(--muted);">Pick any MP3/WAV from your phone to test volume boost and playback locally.</p>
+          </div>
+          <div style="background:#0B0E1A; border:2px solid #000; border-radius:12px; padding:14px; display:grid; gap:10px;">
+            <h4 style="font-size:13px; font-weight:900; color:var(--cyan);">ACTIVITY LOG</h4>
+            <div id="activityLog" class="mono" style="font-size:11px; color:#CBD5E1; max-height:130px; overflow-y:auto; display:grid; gap:4px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN KEY MANAGER TAB -->
+      <div id="keysTab" class="hidden" style="display:grid; gap:16px;">
+        <div class="card" style="padding:18px; display:grid; gap:12px;">
+          <h3 style="font-size:15px; font-weight:900; color:var(--cyan);">GENERATE CUSTOMER LICENSE KEY</h3>
+          <div class="two-col">
+            <div>
+              <label class="mono" style="font-size:10px; color:var(--muted);">CUSTOMER NOTE</label>
+              <input id="newKeyNote" class="input" placeholder="e.g. Customer 1" />
+            </div>
+            <div>
+              <label class="mono" style="font-size:10px; color:var(--muted);">SLOTS (1–35)</label>
+              <input id="newKeySlots" type="number" min="1" max="35" value="5" class="input mono" />
+            </div>
+          </div>
+          <button class="btn btn-cyan" style="padding:11px;" onclick="generateKey()">+ Generate GOJO Key</button>
+        </div>
+
+        <div class="card" style="padding:18px; display:grid; gap:10px;">
+          <h3 style="font-size:15px; font-weight:900; color:var(--purple);">OPTIONAL: 24/7 FIREBASE CLOUD SYNC</h3>
+          <p style="font-size:12px; color:var(--muted);">Paste your Firebase Realtime Database URL so generated keys work across every customer's phone automatically.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="fbUrlInput" class="input mono" style="flex:1; min-width:220px;" placeholder="https://your-db-default-rtdb.firebaseio.com" />
+            <button class="btn btn-lime" style="padding:10px 14px;" onclick="saveFbUrl()">Save &amp; Sync</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px; overflow-x:auto;">
+          <h3 style="font-size:15px; font-weight:900; color:var(--lime); margin-bottom:10px;">ALL LICENSE KEYS</h3>
+          <table>
+            <thead>
+              <tr><th>Key</th><th>Note</th><th>Slots</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="keysTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const ADMIN_ID = "gojo";
+    const ADMIN_PASS = "gojo123"; // Change this before making your repo public
+    let isAdmin = false;
+    let maxSlots = 35;
+    let currentSlot = 0;
+    let currentMode = "individual";
+    let fbUrl = localStorage.getItem("gojo_fb_url") || "";
+
+    function logMsg(msg) {
+      const box = document.getElementById("activityLog");
+      const div = document.createElement("div");
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      box.prepend(div);
+    }
+
+    function showToast(text, isErr = false) {
+      const el = document.getElementById("toastBox");
+      el.textContent = text;
+      el.className = "toast " + (isErr ? "toast-err" : "toast-ok");
+      setTimeout(() => el.classList.add("hidden"), 4000);
+    }
+
+    function getLocalKeys() {
+      try { return JSON.parse(localStorage.getItem("gojo_keys") || "{}"); }
+      catch { return {}; }
+    }
+    function setLocalKeys(obj) {
+      localStorage.setItem("gojo_keys", JSON.stringify(obj));
+    }
+
+    async function loadKeys() {
+      if (fbUrl) {
+        try {
+          const r = await fetch(`${fbUrl.replace(/\/$/, "")}/gojo_keys.json`);
+          const data = await r.json();
+          if (data && typeof data === "object") { setLocalKeys(data); return data; }
+        } catch (e) { logMsg("Firebase read failed, using local keys."); }
+      }
+      return getLocalKeys();
+    }
+
+    async function saveKeys(obj) {
+      setLocalKeys(obj);
+      if (fbUrl) {
+        try {
+          await fetch(`${fbUrl.replace(/\/$/, "")}/gojo_keys.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(obj)
+          });
+        } catch (e) { logMsg("Firebase save failed."); }
+      }
+    }
+
+    function renderSlots() {
+      const bar = document.getElementById("slotBar");
+      bar.innerHTML = `<span class="badge mono" style="background:#000; color:var(--cyan);">SLOTS (${maxSlots})</span>`;
+      const show = Math.min(maxSlots, 10);
+      for (let i = 0; i < show; i++) {
+        const b = document.createElement("button");
+        b.className = "btn " + (i === currentSlot ? "btn-cyan" : "btn-dark");
+        b.style.cssText = "padding:6px 10px; font-size:11px;";
+        b.textContent = `SLOT ${String(i + 1).padStart(2, "0")}`;
+        b.onclick = () => {
+          currentSlot = i;
+          document.getElementById("slotTitle").textContent = `SLOT ${String(i + 1).padStart(2, "0")} • GOJO AUDIO STUDIO`;
+          renderSlots();
+          logMsg(`Selected Slot ${String(i + 1).padStart(2, "0")}.`);
+        };
+        bar.appendChild(b);
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeIndBtn").className = "btn " + (mode === "individual" ? "btn-cyan" : "btn-dark");
+      document.getElementById("modeJointBtn").className = "btn " + (mode === "joint" ? "btn-purple" : "btn-dark");
+      document.getElementById("modeDesc").textContent = mode === "joint" ? "Mode: Joint Sync (all slots)" : "Mode: Individual Player";
+      logMsg(`Mode set to ${mode.toUpperCase()}.`);
+    }
+
+    function switchTab(tab) {
+      const isStudio = tab === "studio";
+      document.getElementById("studioTab").classList.toggle("hidden", !isStudio);
+      document.getElementById("keysTab").classList.toggle("hidden", isStudio);
+      document.getElementById("tabStudioBtn").className = "btn " + (isStudio ? "btn-cyan" : "btn-dark");
+      document.getElementById("tabKeysBtn").className = "btn " + (!isStudio ? "btn-cyan" : "btn-dark");
+      if (!isStudio) renderKeysTable();
+    }
+
+    function enterStudio(adminFlag, slots, label) {
+      isAdmin = adminFlag;
+      maxSlots = slots;
+      document.getElementById("roleBadge").textContent = label;
+      document.getElementById("volSlider").max = adminFlag ? 300 : 100;
+      document.getElementById("tabKeysBtn").classList.toggle("hidden", !adminFlag);
+      document.getElementById("fbUrlInput").value = fbUrl;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("studioView").classList.remove("hidden");
+      renderSlots();
+      logMsg(`Logged in as ${label}.`);
+    }
+
+    async function loginClient() {
+      const err = document.getElementById("loginError");
+      const key = document.getElementById("clientKeyInput").value.trim().toUpperCase();
+      if (!key) { err.textContent = "Enter a license key."; err.classList.remove("hidden"); return; }
+      const keys = await loadKeys();
+      const info = keys[key];
+      if (info && info.active) {
+        err.classList.add("hidden");
+        enterStudio(false, info.slots || 1, `🔑 CLIENT • ${info.slots || 1} SLOTS`);
+      } else {
+        err.textContent = "Invalid or revoked license key.";
+        err.classList.remove("hidden");
+      }
+    }
+
+    function loginAdmin() {
+      const err = document.getElementById("loginError");
+      const id = document.getElementById("adminIdInput").value.trim();
+      const pw = document.getElementById("adminPassInput").value.trim();
+            if (id === ADMIN_ID && pw === ADMIN_PASS) {
+        err.classList.add("hidden");
+        enterStudio(true, 35, "👑 ADMIN 300%");
+      } else {
+        err.textContent = "Wrong Admin ID or Password.";
+        err.classList.remove("hidden");
+      }
+    }
+
+    function logout() {
+      document.getElementById("studioView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      switchTab("studio");
+    }
+
+    async function renderKeysTable() {
+      const keys = await loadKeys();
+      const tbody = document.getElementById("keysTableBody");
+      const entries = Object.entries(keys);
+      if (!entries.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No keys yet. Generate one above.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = entries.map(([k, v]) => `
+        <tr>
+          <td class="mono" style="font-weight:800; color:var(--cyan);">${k}</td>
+          <td>${v.note || "Customer"}</td>
+          <td class="mono">${v.slots || 1}</td>
+          <td><span class="badge" style="background:${v.active ? "var(--lime)" : "var(--coral)"}; color:${v.active ? "#000" : "#fff"};">${v.active ? "ACTIVE" : "REVOKED"}</span></td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-dark" style="padding:4px 8px; font-size:10px;" onclick="copyKey('${k}')">Copy</button>
+            <button class="btn ${v.active ? "btn-coral" : "btn-lime"}" style="padding:4px 8px; font-size:10px;" onclick="toggleKey('${k}')">${v.active ? "Revoke" : "Activate"}</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function generateKey() {
+      const note = document.getElementById("newKeyNote").value.trim() || "Customer";
+      const slots = Math.max(1, Math.min(35, Number(document.getElementById("newKeySlots").value || 1)));
+      const rand = () => Math.random().toString(16).slice(2, 6).toUpperCase();
+      const key = `GOJO-${rand()}-${rand()}`;
+      const keys = await loadKeys();
+      keys[key] = { note, slots, active: true };
+      await saveKeys(keys);
+      document.getElementById("newKeyNote").value = "";
+      showToast(`Created ${key} (${slots} slots)`);
+      logMsg(`Generated key ${key}`);
+      renderKeysTable();
+    }
+
+    async function toggleKey(k) {
+      const keys = await loadKeys();
+      if (!keys[k]) return;
+      keys[k].active = !keys[k].active;
+      await saveKeys(keys);
+      renderKeysTable();
+      showToast(`${k} is now ${keys[k].active ? "ACTIVE" : "REVOKED"}`);
+    }
+
+    function copyKey(k) {
+      navigator.clipboard.writeText(k);
+      showToast(`Copied ${k}`);
+    }
+
+    async function saveFbUrl() {
+      fbUrl = document.getElementById("fbUrlInput").value.trim().replace(/\/$/, "");
+      localStorage.setItem("gojo_fb_url", fbUrl);
+      await renderKeysTable();
+      showToast(fbUrl ? "Firebase synced!" : "Switched to local mode.");
+    }
+
+    document.getElementById("audioFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const player = document.getElementById("localPlayer");
+      player.src = URL.createObjectURL(file);
+      player.play().catch(() => {});
+      logMsg(`Loaded local audio: ${file.name}`);
+    });
+  </script>
+</body>
+</html>
