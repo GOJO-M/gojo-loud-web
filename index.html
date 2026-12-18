@@ -828,6 +828,22 @@
       }).catch(() => {});
     }
 
+        function syncRealServers() {
+      if (!state.backendUrl) return;
+      const base = state.backendUrl.replace(/\/$/, "");
+      fetch(base + "/api/servers?slot=" + state.selectedSlot)
+        .then(r => r.json())
+        .then(data => {
+          if (data.ok && Array.isArray(data.servers) && data.servers.length > 0) {
+            state.servers = data.servers;
+            localStorage.setItem("gojo_servers", JSON.stringify(state.servers));
+            renderServersAndChannels();
+            logMsg("Loaded " + data.servers.length + " real server(s) from backend.");
+          }
+        })
+        .catch(() => {});
+    }
+
     function renderAll() {
       renderSlotPills();
       renderStudio();
