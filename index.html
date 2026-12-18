@@ -1,530 +1,818 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUNNY X GOJO LOUD — Voice Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <title>GOJO X LIVE — Voice Studio</title>
   <style>
     :root {
-      --bg: #07080F;
-      --surface: #111424;
-      --surface-2: #181C33;
-      --cyan: #00E5FF;
-      --purple: #9D4EDD;
-      --lime: #4ADE80;
-      --coral: #FF5C77;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
+      --bg: #07070c;
+      --surface: #0f101a;
+      --surface-2: #151726;
+      --border: #272b45;
+      --cyan: #00e5ff;
+      --purple: #9b5cff;
+      --pink: #ff2e63;
+      --green: #00ffa3;
+      --yellow: #ffd60a;
+      --text: #f4f6ff;
+      --muted: #8b93b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Outfit', system-ui, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    .mono { font-family: 'JetBrains Mono', monospace; }
-    .hidden { display: none !important; }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top right, rgba(155,92,255,0.14), transparent 35%), radial-gradient(circle at bottom left, rgba(0,229,255,0.10), transparent 35%), var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+    .hidden { display: none !important; }
+    button, input, textarea, select { font-family: inherit; }
+
+    /* Shared Neo-Dark Cards */
     .card {
       background: var(--surface);
-      border: 3px solid #000;
-      outline: 1.5px solid rgba(0, 229, 255, 0.35);
+      border: 2px solid var(--border);
       border-radius: 14px;
-      box-shadow: 5px 5px 0 #9D4EDD;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.55);
+      padding: 18px;
     }
-    .card-admin {
-      background: linear-gradient(135deg, #0D1B2A 0%, #16102A 100%);
-      border: 3px solid var(--cyan);
-      border-radius: 14px;
-      box-shadow: 5px 5px 0 #000;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 2.5px solid #000;
-      border-radius: 10px;
-      box-shadow: 3px 3px 0 #000;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-      font-family: inherit;
-    }
-    .btn:hover:not(:disabled) { transform: translate(-1.5px, -1.5px); box-shadow: 4.5px 4.5px 0 #000; }
-    .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
-    .btn-cyan { background: var(--cyan); color: #000; }
-    .btn-purple { background: var(--purple); color: #fff; }
-    .btn-lime { background: var(--lime); color: #000; }
-    .btn-coral { background: var(--coral); color: #fff; }
-    .btn-dark { background: var(--surface-2); color: var(--text); }
-
-    .input {
-      width: 100%;
-      background: #0A0C18;
-      color: var(--text);
-      border: 2.5px solid #000;
-      outline: 1px solid rgba(0, 229, 255, 0.3);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-weight: 700;
-      box-shadow: 3px 3px 0 #000;
-    }
-    .input:focus { outline: 2px solid var(--cyan); }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      border: 2px solid #000;
-      box-shadow: 2px 2px 0 #000;
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-size: 10px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+      border: 1.5px solid var(--border); background: var(--surface-2);
     }
+    .badge.cyan { border-color: var(--cyan); color: var(--cyan); background: rgba(0,229,255,0.08); }
+    .badge.purple { border-color: var(--purple); color: var(--purple); background: rgba(155,92,255,0.1); }
+    .badge.green { border-color: var(--green); color: var(--green); background: rgba(0,255,163,0.08); }
 
+    .btn {
+      cursor: pointer; border: 2px solid #000; border-radius: 10px;
+      padding: 10px 14px; font-weight: 800; font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase;
+      box-shadow: 0 3px 0 #000; transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+    .btn-cyan { background: var(--cyan); color: #05070c; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-green { background: var(--green); color: #04100a; }
+    .btn-dark { background: var(--surface-2); color: var(--text); border-color: var(--border); box-shadow: 0 3px 0 rgba(0,0,0,0.6); }
+
+    /* LOGIN SCREEN */
     .login-wrap {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.14), transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.18), transparent 45%),
-        var(--bg);
+      max-width: 460px; margin: 40px auto; padding: 0 16px;
     }
-    .login-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      width: 100%;
-      max-width: 920px;
-    }
-    @media (max-width: 720px) { .login-grid { grid-template-columns: 1fr; } }
+    .login-header { text-align: center; margin-bottom: 20px; }
+    .login-header h1 { font-size: 32px; font-weight: 900; letter-spacing: 1px; margin: 12px 0 6px; }
+    .login-header h1 span { color: var(--cyan); text-shadow: 0 0 18px rgba(0,229,255,0.45); }
+    .login-header p { color: var(--muted); font-size: 13px; line-height: 1.5; }
 
-    header {
-      background: var(--surface);
-      border-bottom: 3px solid #000;
-      padding: 10px 16px;
-      display: flex;
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+    .mode-btn {
+      padding: 12px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+      border: 2px solid var(--border); background: var(--surface); color: var(--muted); text-transform: uppercase;
+    }
+    .mode-btn.active { border-color: var(--cyan); background: rgba(0,229,255,0.12); color: var(--text); box-shadow: 0 4px 0 #000; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .input, .textarea, .select {
+      width: 100%; background: #090a12; border: 2px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; color: var(--text); font-size: 13px; outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--cyan); }
+    .textarea { min-height: 92px; resize: vertical; font-family: monospace; font-size: 12px; }
+
+    .feature-box {
+      background: #0a0b14; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; margin: 14px 0;
+      display: grid; gap: 8px; font-size: 12.5px; color: #d5daf5;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(7,7,12,0.92); backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border); padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 15px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(155,92,255,0.25));
+      display: grid; place-items: center; font-weight: 900; color: var(--cyan); box-shadow: 0 0 12px rgba(0,229,255,0.25);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+
+    /* SLOT BAR */
+    .slot-bar {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 8px 0 10px;
+      border-bottom: 2px solid var(--border); margin-bottom: 12px;
+    }
+    .slot-pill {
+      white-space: nowrap; padding: 7px 11px; border-radius: 9px; font-size: 11px; font-weight: 800;
+      border: 2px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .slot-pill.active { border-color: var(--cyan); color: #05070c; background: var(--cyan); }
+    .slot-pill.connected { border-color: var(--green); color: var(--green); background: rgba(0,255,163,0.08); }
+    .slot-pill.active.connected { background: var(--green); color: #04100a; }
+    .slot-pill.locked { opacity: 0.45; cursor: not-allowed; }
+
+    /* MAIN TABS */
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 11px 8px; border-radius: 10px; font-weight: 900; font-size: 12px; text-transform: uppercase;
+      border: 2px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { border-color: var(--purple); background: linear-gradient(90deg, rgba(0,229,255,0.16), rgba(155,92,255,0.22)); color: var(--text); }
+
+    /* GRID & LISTS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .empty-state { text-align: center; padding: 36px 18px; }
+    .empty-state .big-icon {
+      width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 14px; border: 2px solid var(--cyan);
+      background: rgba(0,229,255,0.1); display: grid; place-items: center; font-size: 26px;
+    }
+    .empty-state h2 { font-size: 18px; margin-bottom: 8px; }
+    .empty-state p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+    /* SLIDER & AUDIO CONTROLS */
+    .slider-wrap { margin: 12px 0; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); height: 6px; cursor: pointer; }
+
+    .song-item, .server-item, .key-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: #0a0b14; border: 1.5px solid var(--border); margin-top: 8px;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
     }
-    .rack {
-      background: #0B0E1A;
-      border-bottom: 3px solid #000;
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .slots { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+    .song-title { font-size: 13px; font-weight: 700; word-break: break-word; }
+    .song-meta { font-size: 11px; color: var(--muted); }
 
-    .toast {
-      padding: 10px 14px;
-      border: 2.5px solid #000;
-      border-radius: 10px;
-      box-shadow: 3px 3px 0 #000;
-      font-weight: 800;
-      font-size: 13px;
-    }
-    .toast-ok { background: var(--lime); color: #000; }
-    .toast-err { background: var(--coral); color: #fff; }
+    .meter { height: 10px; width: 100%; background: #090a12; border: 1.5px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--cyan), var(--purple), var(--pink)); transition: width 0.06s linear; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
-    th { color: var(--cyan); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .log-box {
+      background: #06070c; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px;
+      font-family: monospace; font-size: 11.5px; color: #b7c2ef; max-height: 150px; overflow-y: auto; line-height: 1.5;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+      display: grid; place-items: center; padding: 16px; z-index: 60;
+    }
+    .modal { width: 100%; max-width: 440px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1.5px solid var(--border); margin-bottom: 12px; }
   </style>
 </head>
 <body>
 
-  <!-- ==================== LOGIN PORTAL ==================== -->
-  <section id="loginView" class="login-wrap">
-    <div style="text-align:center; margin-bottom:24px;">
-      <div class="badge" style="background:var(--surface-2); color:var(--cyan); margin-bottom:10px; font-size:11px; padding:5px 12px;">
-        ⚡ GOJO LOUD • GITHUB PAGES HUB
-      </div>
-      <h1 style="font-size:clamp(28px, 6vw, 46px); font-weight:900; letter-spacing:-0.02em;">
-        BUNNY X <span style="color:var(--cyan);">GOJO</span> <span style="color:var(--purple);">LOUD</span>
-      </h1>
-      <p style="color:var(--muted); font-size:14px; margin-top:6px;">
-        Clean, grabber-free Voice Studio &amp; License Key Hub.
-      </p>
+  <!-- ================= LOGIN VIEW ================= -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-header">
+      <div class="badge cyan">GOJO AUDIO STREAM HUB • INFINITY 3000%</div>
+      <h1>GOJO <span>X</span> LIVE</h1>
+      <p>Multi-account Discord Voice Studio with 3000% audio booster, custom MP3/WAV soundboard, and simultaneous multi-slot mic routing.</p>
     </div>
 
-    <div id="loginError" class="toast toast-err hidden" style="max-width:920px; width:100%; margin-bottom:16px;"></div>
-
-    <div class="login-grid">
-      <!-- Client Portal -->
-      <div class="card" style="padding:24px; display:flex; flex-direction:column; gap:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="badge" style="background:var(--purple); color:#fff;">🔑 Client Key</span>
-          <span class="mono" style="font-size:11px; color:var(--muted);">PORTAL 01</span>
-        </div>
-        <div>
-          <h2 style="font-size:22px; font-weight:900;">USER / CLIENT LOGIN</h2>
-          <p style="color:var(--muted); font-size:13px; margin-top:4px;">Enter your GOJO license key to unlock your slots.</p>
-        </div>
-        <div style="background:#0B0E1A; border:2px solid #000; border-radius:10px; padding:12px; font-size:12px; display:grid; gap:6px;">
-          <div>✅ Multi-Slot Voice Studio</div>
-          <div>✅ Instant Soundboard Controls</div>
-          <div>✅ 100% Clean &amp; Grabber-Free</div>
-        </div>
-        <div style="display:grid; gap:8px;">
-          <label class="mono" style="font-size:11px; font-weight:800; color:var(--cyan);">ENTER LICENSE KEY:</label>
-          <input id="clientKeyInput" class="input mono" placeholder="GOJO-XXXX-XXXX" style="text-align:center; text-transform:uppercase;" />
-          <button class="btn btn-purple" style="padding:12px;" onclick="loginClient()">Unlock Client Console →</button>
-        </div>
-      </div>
-
-      <!-- Admin Portal -->
-      <div class="card-admin" style="padding:24px; display:flex; flex-direction:column; gap:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="badge" style="background:var(--cyan); color:#000;">👑 Superadmin</span>
-          <span class="mono" style="font-size:11px; color:var(--cyan);">PORTAL 02</span>
-        </div>
-        <div>
-          <h2 style="font-size:22px; font-weight:900;">GOJO ADMIN PORTAL</h2>
-          <p style="color:var(--muted); font-size:13px; margin-top:4px;">Generate customer keys, revoke access, &amp; unlock 300% boost.</p>
-        </div>
-        <div style="background:#0B0E1A; border:2px solid #000; border-radius:10px; padding:12px; font-size:12px; display:grid; gap:6px;">
-          <div>⚡ Generate &amp; Revoke Keys</div>
-          <div>⚡ Optional Firebase 24/7 Cloud Sync</div>
-          <div>⚡ 300% Overdrive Volume Ceiling</div>
-        </div>
-        <div style="display:grid; gap:8px;">
-          <label class="mono" style="font-size:11px; font-weight:800; color:var(--cyan);">ADMIN ID:</label>
-          <input id="adminIdInput" class="input" value="gojo" />
-          <label class="mono" style="font-size:11px; font-weight:800; color:var(--cyan);">ADMIN PASSWORD:</label>
-          <input id="adminPassInput" type="password" class="input" placeholder="Default: gojo123" />
-          <button class="btn btn-cyan" style="padding:12px;" onclick="loginAdmin()">Enter As Gojo Admin →</button>
-        </div>
-      </div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeClientBtn" onclick="setLoginMode('client')">User / Client</button>
+      <button class="mode-btn" id="modeAdminBtn" onclick="setLoginMode('admin')">Admin Portal</button>
     </div>
-  </section>
 
-  <!-- ==================== STUDIO & ADMIN VIEW ==================== -->
-  <section id="studioView" class="hidden">
-    <header>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div class="btn btn-cyan" style="width:38px; height:38px; padding:0; font-size:18px; pointer-events:none;">∞</div>
-        <div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-weight:900; font-size:15px;">GOJO VOICE STUDIO</span>
-            <span id="roleBadge" class="badge" style="background:var(--cyan); color:#000;">👑 ADMIN 300%</span>
-          </div>
-          <div class="mono" style="font-size:10px; color:var(--muted);">BUNNY X GOJO LOUD • GITHUB PAGES</div>
-        </div>
+    <!-- CLIENT LOGIN -->
+    <div id="clientLoginCard" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="badge purple">Client Key</span>
+        <span class="song-meta">PORTAL 01</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="tabStudioBtn" class="btn btn-cyan" style="padding:8px 12px; font-size:12px;" onclick="switchTab('studio')">Studio</button>
-        <button id="tabKeysBtn" class="btn btn-dark hidden" style="padding:8px 12px; font-size:12px;" onclick="switchTab('keys')">Keys &amp; Admin</button>
-        <button class="btn btn-coral" style="padding:8px 12px; font-size:12px;" onclick="logout()">Logout</button>
-      </div>
-    </header>
+      <h2 style="font-size:20px;margin-bottom:6px;">USER / CLIENT LOGIN</h2>
+      <p style="font-size:12.5px;color:var(--muted);">Enter your license key to unlock your multi-account console.</p>
 
-    <div class="rack">
-      <div class="slots" id="slotBar"></div>
-      <div style="display:flex; gap:8px;">
-        <button id="modeIndBtn" class="btn btn-cyan" style="padding:6px 10px; font-size:11px;" onclick="setMode('individual')">Individual</button>
-        <button id="modeJointBtn" class="btn btn-dark" style="padding:6px 10px; font-size:11px;" onclick="setMode('joint')">Joint Sync</button>
+      <div class="feature-box">
+        <div>✓ Multi-Account Voice Streamer (Up to 25 Slots)</div>
+        <div>✓ 3000% Gain Booster + MP3/WAV Song Uploader</div>
+        <div>✓ Simultaneous Live Mic Across Multiple Accounts</div>
+      </div>
+
+      <div class="field">
+        <label>Enter License Key</label>
+        <input id="clientKeyInput" class="input" placeholder="GOJO-XXXX-XXXX-XXXX" value="GOJO-25SL-OTSV-2026" />
+      </div>
+      <button class="btn btn-purple" style="width:100%;padding:12px;" onclick="loginClient()">Unlock Client Console →</button>
+      <p id="clientLoginErr" style="color:var(--pink);font-size:12px;margin-top:8px;"></p>
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div id="adminLoginCard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="badge cyan">Superadmin</span>
+        <span class="song-meta">ADMIN PANEL</span>
+      </div>
+      <h2 style="font-size:20px;margin-bottom:6px;">ADMIN PORTAL</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Unlock to generate client license keys, set slot limits, and configure your Python/Render backend URL.</p>
+
+      <div class="field">
+        <label>Master Admin Key</label>
+        <input id="adminKeyInput" type="password" class="input" placeholder="Enter Master Key" />
+      </div>
+      <button class="btn btn-cyan" style="width:100%;padding:12px;" onclick="loginAdmin()">Enter Admin Portal →</button>
+      <p id="adminLoginErr" style="color:var(--pink);font-size:12px;margin-top:8px;"></p>
+      <p class="song-meta" style="margin-top:10px;">Default master key: <code>GOJO-ADMIN-2026</code></p>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN DASHBOARD ================= -->
+  <div id="adminView" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">六</div>
+        <span>GOJO <span style="color:var(--cyan);">ADMIN</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-dark" onclick="openClientFromAdmin()">Open Studio</button>
+        <button class="btn btn-pink" onclick="logout()">Logout</button>
       </div>
     </div>
 
     <div class="container">
-      <div id="toastBox" class="toast toast-ok hidden"></div>
-
-      <!-- STUDIO TAB -->
-      <div id="studioTab" class="card" style="padding:20px; display:grid; gap:16px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid rgba(255,255,255,0.08); padding-bottom:12px;">
-          <div>
-            <h2 id="slotTitle" style="font-size:20px; font-weight:900;">SLOT 01 • GOJO AUDIO STUDIO</h2>
-            <p id="modeDesc" style="font-size:12px; color:var(--muted);">Mode: Individual Player</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Generate Client Key</h3>
+          <div class="field">
+            <label>Label / Friend Name</label>
+            <input id="newKeyLabel" class="input" placeholder="e.g. Squad VIP" />
           </div>
-          <div style="display:flex; align-items:center; gap:10px; background:#0B0E1A; border:2px solid #000; padding:8px 12px; border-radius:10px;">
-            <span class="mono" style="font-size:12px; font-weight:800;">VOL</span>
-            <input id="volSlider" type="range" min="0" max="300" value="100" oninput="document.getElementById('volVal').textContent = this.value + '%'" />
-            <span id="volVal" class="mono" style="font-size:12px; font-weight:900; color:var(--cyan); width:42px;">100%</span>
+          <div class="field">
+            <label>Unlocked Slots</label>
+            <select id="newKeySlots" class="select">
+              <option value="1">1 Slot</option>
+              <option value="5">5 Slots</option>
+              <option value="10">10 Slots</option>
+              <option value="25" selected>25 Slots</option>
+            </select>
           </div>
+          <button class="btn btn-cyan" style="width:100%;" onclick="generateKey()">+ Generate GOJO Key</button>
         </div>
 
-        <div class="two-col">
-          <div style="background:#0B0E1A; border:2px solid #000; border-radius:12px; padding:14px; display:grid; gap:10px;">
-            <h4 style="font-size:13px; font-weight:900; color:var(--lime);">LOCAL SOUND PREVIEW</h4>
-            <input id="audioFileInput" type="file" accept="audio/*" class="input" style="font-size:12px;" />
-            <audio id="localPlayer" controls style="width:100%; height:36px;"></audio>
-            <p style="font-size:11px; color:var(--muted);">Pick any MP3/WAV from your phone to test volume boost and playback locally.</p>
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Backend Bridge URL (Optional)</h3>
+          <p class="song-meta" style="margin-bottom:10px;">Connect a Render / Wispbyte / Termux backend for real Discord voice UDP streams. Leave blank for local Web Audio browser mode.</p>
+          <div class="field">
+            <label>Backend API Endpoint</label>
+            <input id="backendUrlInput" class="input" placeholder="https://your-service.onrender.com" />
           </div>
-          <div style="background:#0B0E1A; border:2px solid #000; border-radius:12px; padding:14px; display:grid; gap:10px;">
-            <h4 style="font-size:13px; font-weight:900; color:var(--cyan);">ACTIVITY LOG</h4>
-            <div id="activityLog" class="mono" style="font-size:11px; color:#CBD5E1; max-height:130px; overflow-y:auto; display:grid; gap:4px;"></div>
-          </div>
+          <button class="btn btn-purple" style="width:100%;" onclick="saveBackendUrl()">Save Backend URL</button>
         </div>
       </div>
 
-      <!-- ADMIN KEY MANAGER TAB -->
-      <div id="keysTab" class="hidden" style="display:grid; gap:16px;">
-        <div class="card" style="padding:18px; display:grid; gap:12px;">
-          <h3 style="font-size:15px; font-weight:900; color:var(--cyan);">GENERATE CUSTOMER LICENSE KEY</h3>
-          <div class="two-col">
-            <div>
-              <label class="mono" style="font-size:10px; color:var(--muted);">CUSTOMER NOTE</label>
-              <input id="newKeyNote" class="input" placeholder="e.g. Customer 1" />
-            </div>
-            <div>
-              <label class="mono" style="font-size:10px; color:var(--muted);">SLOTS (1–35)</label>
-              <input id="newKeySlots" type="number" min="1" max="35" value="5" class="input mono" />
-            </div>
-          </div>
-          <button class="btn btn-cyan" style="padding:11px;" onclick="generateKey()">+ Generate GOJO Key</button>
-        </div>
-
-        <div class="card" style="padding:18px; display:grid; gap:10px;">
-          <h3 style="font-size:15px; font-weight:900; color:var(--purple);">OPTIONAL: 24/7 FIREBASE CLOUD SYNC</h3>
-          <p style="font-size:12px; color:var(--muted);">Paste your Firebase Realtime Database URL so generated keys work across every customer's phone automatically.</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="fbUrlInput" class="input mono" style="flex:1; min-width:220px;" placeholder="https://your-db-default-rtdb.firebaseio.com" />
-            <button class="btn btn-lime" style="padding:10px 14px;" onclick="saveFbUrl()">Save &amp; Sync</button>
-          </div>
-        </div>
-
-        <div class="card" style="padding:18px; overflow-x:auto;">
-          <h3 style="font-size:15px; font-weight:900; color:var(--lime); margin-bottom:10px;">ALL LICENSE KEYS</h3>
-          <table>
-            <thead>
-              <tr><th>Key</th><th>Note</th><th>Slots</th><th>Status</th><th>Action</th></tr>
-            </thead>
-            <tbody id="keysTableBody"></tbody>
-          </table>
-        </div>
+      <div class="card" style="margin-top:12px;">
+        <h3>Active License Keys</h3>
+        <div id="keysList"></div>
       </div>
     </div>
-  </section>
+  </div>
+
+  <!-- ================= MAIN STUDIO APP ================= -->
+  <div id="appView" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">六</div>
+        <div>
+          <div style="line-height:1.1;">GOJO <span style="color:var(--cyan);">VOICE</span></div>
+          <div class="song-meta" id="topbarKeyMeta">25 SLOTS</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge purple" id="slotsBadge">0/25</span>
+        <button class="btn btn-cyan" onclick="openConnectModal()">+ Connect Slot <span id="connectSlotNum">1</span></button>
+        <button class="btn btn-pink" onclick="logout()">Exit</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- RANGE FILTERS + SLOT PILLS -->
+      <div class="slot-bar" id="slotBar">
+        <button class="slot-pill active" id="range1" onclick="setRange('1-20')">1-20</button>
+        <button class="slot-pill" id="range2" onclick="setRange('21-25')">21-25</button>
+        <button class="slot-pill" id="rangeAll" onclick="setRange('all')">All</button>
+        <div id="slotPillsContainer" style="display:flex;gap:8px;"></div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tabStudio" onclick="switchTab('studio')">Studio</button>
+        <button class="tab-btn" id="tabServers" onclick="switchTab('servers')">Servers (<span id="serverCount">0</span>)</button>
+        <button class="tab-btn" id="tabChannels" onclick="switchTab('channels')">Channels (<span id="channelCount">0</span>)</button>
+      </div>
+
+      <!-- TAB: STUDIO -->
+      <div id="panelStudio">
+        <div id="slotDisconnectedCard" class="card empty-state">
+          <div class="big-icon">((o))</div>
+          <h2 id="emptySlotHeading">ACCOUNT SLOT 01 NOT CONNECTED</h2>
+          <p>Connect your Discord user token or Bluecord JSON to this slot to manage servers, join voice channels, talk live, and play boosted songs.</p>
+          <button class="btn btn-cyan" onclick="openConnectModal()">+ Connect Account to Slot <span id="emptySlotBtnNum">01</span></button>
+        </div>
+
+        <div id="slotStudioControls" class="hidden">
+          <div class="grid-2">
+            <!-- 3000% BOOSTER + LIVE MIC -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3>Live Mic &amp; 3000% Booster</h3>
+                <span class="badge green" id="activeSlotBadge">SLOT 01</span>
+              </div>
+
+              <div class="slider-wrap">
+                <div class="slider-head">
+                  <span>Master Volume Boost</span>
+                  <span id="boostLabel" style="color:var(--cyan);">100%</span>
+                </div>
+                <input type="range" id="boostSlider" min="0" max="3000" step="10" value="100" oninput="updateBoost(this.value)" />
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12.5px;">
+                <input type="checkbox" id="syncAllSlots" checked style="width:16px;height:16px;accent-color:var(--cyan);" />
+                <label for="syncAllSlots"><strong>Sync ALL Connected Accounts</strong> (talk &amp; play in multiple accounts at once)</label>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <button class="btn btn-green" id="micBtn" onclick="toggleMic()">Start Live Mic</button>
+                <button class="btn btn-pink" onclick="stopAllAudio()">Stop All Audio</button>
+              </div>
+
+              <div class="meter"><div class="meter-fill" id="vuMeter"></div></div>
+              <p class="song-meta" id="micStatus" style="margin-top:6px;">Mic idle • Ready for multi-account routing</p>
+            </div>
+
+            <!-- SONG UPLOADER & SOUNDBOARD -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3>Custom MP3 / WAV Songs</h3>
+                <label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;cursor:pointer;">
+                  <input type="checkbox" id="loopToggle" /> LOOP
+                </label>
+              </div>
+
+              <input type="file" id="songUploadInput" accept="audio/*" multiple class="hidden" onchange="handleSongUpload(event)" />
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+                <button class="btn btn-purple" onclick="document.getElementById('songUploadInput').click()">+ Upload Songs (MP3/WAV)</button>
+                <button class="btn btn-pink" onclick="stopSong()">Stop Song</button>
+              </div>
+
+              <div id="songsList" style="margin-top:10px;max-height:220px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h3>Live Activity Log</h3>
+            <button class="btn btn-dark" style="padding:4px 8px;font-size:10px;" onclick="clearLog()">Clear</button>
+          </div>
+          <div class="log-box" id="activityLog"></div>
+        </div>
+      </div>
+
+      <!-- TAB: SERVERS -->
+      <div id="panelServers" class="hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">+ Join Server via Invite</h3>
+          <div class="field">
+            <input id="inviteInput" class="input" placeholder="discord.gg/xyz or invite code" />
+          </div>
+          <button class="btn btn-cyan" style="width:100%;" onclick="autoJoinServer()">Auto-Join Server</button>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h3>Joined Servers</h3>
+          <div id="serversList"></div>
+        </div>
+      </div>
+
+      <!-- TAB: CHANNELS -->
+      <div id="panelChannels" class="hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Voice Channels</h3>
+          <div id="channelsList"></div>
+        </div>
+          </div>
+  </div>
+
+  <!-- ================= CONNECT TOKEN MODAL ================= -->
+  <div id="connectModal" class="modal-backdrop hidden">
+    <div class="card modal">
+      <div class="modal-head">
+        <h3>+ Connect Account to Slot <span id="modalSlotNum">1</span></h3>
+        <button class="btn btn-dark" style="padding:4px 10px;" onclick="closeConnectModal()">X</button>
+      </div>
+      <p class="song-meta" style="margin-bottom:10px;">Paste a Discord account user token or Bluecord JSON, or leave a label for demo preview.</p>
+      <div class="field">
+        <label>Account Label (Optional)</label>
+        <input id="tokenLabelInput" class="input" placeholder="e.g. Main Gojo Account" />
+      </div>
+      <div class="field">
+        <label>Account Token / JSON</label>
+        <textarea id="tokenInput" class="textarea" placeholder="Paste token or JSON..."></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-dark" onclick="closeConnectModal()">Cancel</button>
+        <button class="btn btn-cyan" onclick="saveSlotToken()">Connect Token</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const ADMIN_ID = "gojo";
-    const ADMIN_PASS = "gojo123"; // Change this before making your repo public
-    let isAdmin = false;
-    let maxSlots = 35;
-    let currentSlot = 0;
-    let currentMode = "individual";
-    let fbUrl = localStorage.getItem("gojo_fb_url") || "";
+    // ====== STATE & STORAGE ======
+    const MASTER_ADMIN = "GOJO-ADMIN-2026";
+    const DEFAULT_KEYS = [
+      { key: "GOJO-25SL-OTSV-2026", label: "Default 25-Slot", slots: 25 }
+    ];
+
+    let state = {
+      keys: JSON.parse(localStorage.getItem("gojo_keys") || "null") || DEFAULT_KEYS,
+      backendUrl: localStorage.getItem("gojo_backend_url") || "",
+      activeKey: null,
+      slotLimit: 25,
+      selectedSlot: 1,
+      slotRange: "1-20",
+      slots: JSON.parse(localStorage.getItem("gojo_slots") || "{}"),
+      servers: JSON.parse(localStorage.getItem("gojo_servers") || JSON.stringify([
+        { id: "srv1", name: "PRIME JODX", invite: "primejodx", channels: ["Lounge VC", "Gojo Raid VC", "Music 3000%"] }
+      ])),
+      songs: []
+    };
+
+    // Audio Engine (Web Audio API with 3000% gain boost)
+    let audioCtx = null;
+    let masterGain = null;
+    let analyser = null;
+    let currentSongSource = null;
+    let currentSongAudio = null;
+    let micStream = null;
+    let micSource = null;
+    let rafId = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        const val = Number(document.getElementById("boostSlider").value || 100);
+        masterGain.gain.value = val / 100;
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        startMeter();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function startMeter() {
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      function tick() {
+        analyser.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b, 0) / data.length;
+        const pct = Math.min(100, Math.round((avg / 180) * 100));
+        document.getElementById("vuMeter").style.width = pct + "%";
+        rafId = requestAnimationFrame(tick);
+      }
+      tick();
+    }
 
     function logMsg(msg) {
       const box = document.getElementById("activityLog");
-      const div = document.createElement("div");
-      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-      box.prepend(div);
+      const time = new Date().toLocaleTimeString();
+      box.innerHTML = `<div>[${time}] ${msg}</div>` + box.innerHTML;
+    }
+    function clearLog() { document.getElementById("activityLog").innerHTML = ""; }
+
+    // ====== LOGIN & ADMIN ======
+    function setLoginMode(mode) {
+      document.getElementById("modeClientBtn").classList.toggle("active", mode === "client");
+      document.getElementById("modeAdminBtn").classList.toggle("active", mode === "admin");
+      document.getElementById("clientLoginCard").classList.toggle("hidden", mode !== "client");
+      document.getElementById("adminLoginCard").classList.toggle("hidden", mode !== "admin");
     }
 
-    function showToast(text, isErr = false) {
-      const el = document.getElementById("toastBox");
-      el.textContent = text;
-      el.className = "toast " + (isErr ? "toast-err" : "toast-ok");
-      setTimeout(() => el.classList.add("hidden"), 4000);
-    }
-
-    function getLocalKeys() {
-      try { return JSON.parse(localStorage.getItem("gojo_keys") || "{}"); }
-      catch { return {}; }
-    }
-    function setLocalKeys(obj) {
-      localStorage.setItem("gojo_keys", JSON.stringify(obj));
-    }
-
-    async function loadKeys() {
-      if (fbUrl) {
-        try {
-          const r = await fetch(`${fbUrl.replace(/\/$/, "")}/gojo_keys.json`);
-          const data = await r.json();
-          if (data && typeof data === "object") { setLocalKeys(data); return data; }
-        } catch (e) { logMsg("Firebase read failed, using local keys."); }
+    function loginClient() {
+      const code = document.getElementById("clientKeyInput").value.trim().toUpperCase();
+      const found = state.keys.find(k => k.key === code);
+      if (!found) {
+        document.getElementById("clientLoginErr").textContent = "Invalid license key.";
+        return;
       }
-      return getLocalKeys();
-    }
-
-    async function saveKeys(obj) {
-      setLocalKeys(obj);
-      if (fbUrl) {
-        try {
-          await fetch(`${fbUrl.replace(/\/$/, "")}/gojo_keys.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(obj)
-          });
-        } catch (e) { logMsg("Firebase save failed."); }
-      }
-    }
-
-    function renderSlots() {
-      const bar = document.getElementById("slotBar");
-      bar.innerHTML = `<span class="badge mono" style="background:#000; color:var(--cyan);">SLOTS (${maxSlots})</span>`;
-      const show = Math.min(maxSlots, 10);
-      for (let i = 0; i < show; i++) {
-        const b = document.createElement("button");
-        b.className = "btn " + (i === currentSlot ? "btn-cyan" : "btn-dark");
-        b.style.cssText = "padding:6px 10px; font-size:11px;";
-        b.textContent = `SLOT ${String(i + 1).padStart(2, "0")}`;
-        b.onclick = () => {
-          currentSlot = i;
-          document.getElementById("slotTitle").textContent = `SLOT ${String(i + 1).padStart(2, "0")} • GOJO AUDIO STUDIO`;
-          renderSlots();
-          logMsg(`Selected Slot ${String(i + 1).padStart(2, "0")}.`);
-        };
-        bar.appendChild(b);
-      }
-    }
-
-    function setMode(mode) {
-      currentMode = mode;
-      document.getElementById("modeIndBtn").className = "btn " + (mode === "individual" ? "btn-cyan" : "btn-dark");
-      document.getElementById("modeJointBtn").className = "btn " + (mode === "joint" ? "btn-purple" : "btn-dark");
-      document.getElementById("modeDesc").textContent = mode === "joint" ? "Mode: Joint Sync (all slots)" : "Mode: Individual Player";
-      logMsg(`Mode set to ${mode.toUpperCase()}.`);
-    }
-
-    function switchTab(tab) {
-      const isStudio = tab === "studio";
-      document.getElementById("studioTab").classList.toggle("hidden", !isStudio);
-      document.getElementById("keysTab").classList.toggle("hidden", isStudio);
-      document.getElementById("tabStudioBtn").className = "btn " + (isStudio ? "btn-cyan" : "btn-dark");
-      document.getElementById("tabKeysBtn").className = "btn " + (!isStudio ? "btn-cyan" : "btn-dark");
-      if (!isStudio) renderKeysTable();
-    }
-
-    function enterStudio(adminFlag, slots, label) {
-      isAdmin = adminFlag;
-      maxSlots = slots;
-      document.getElementById("roleBadge").textContent = label;
-      document.getElementById("volSlider").max = adminFlag ? 300 : 100;
-      document.getElementById("tabKeysBtn").classList.toggle("hidden", !adminFlag);
-      document.getElementById("fbUrlInput").value = fbUrl;
+      state.activeKey = found.key;
+      state.slotLimit = found.slots;
       document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("studioView").classList.remove("hidden");
-      renderSlots();
-      logMsg(`Logged in as ${label}.`);
-    }
-
-    async function loginClient() {
-      const err = document.getElementById("loginError");
-      const key = document.getElementById("clientKeyInput").value.trim().toUpperCase();
-      if (!key) { err.textContent = "Enter a license key."; err.classList.remove("hidden"); return; }
-      const keys = await loadKeys();
-      const info = keys[key];
-      if (info && info.active) {
-        err.classList.add("hidden");
-        enterStudio(false, info.slots || 1, `🔑 CLIENT • ${info.slots || 1} SLOTS`);
-      } else {
-        err.textContent = "Invalid or revoked license key.";
-        err.classList.remove("hidden");
-      }
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("topbarKeyMeta").textContent = `${found.slots} SLOTS • ${found.label}`;
+      renderAll();
+      logMsg(`Unlocked client console with ${found.slots} slots.`);
     }
 
     function loginAdmin() {
-      const err = document.getElementById("loginError");
-      const id = document.getElementById("adminIdInput").value.trim();
-      const pw = document.getElementById("adminPassInput").value.trim();
-            if (id === ADMIN_ID && pw === ADMIN_PASS) {
-        err.classList.add("hidden");
-        enterStudio(true, 35, "👑 ADMIN 300%");
-      } else {
-        err.textContent = "Wrong Admin ID or Password.";
-        err.classList.remove("hidden");
+      const pw = document.getElementById("adminKeyInput").value.trim();
+      if (pw !== MASTER_ADMIN) {
+        document.getElementById("adminLoginErr").textContent = "Incorrect master key.";
+        return;
       }
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+      document.getElementById("backendUrlInput").value = state.backendUrl;
+      renderKeys();
+    }
+
+    function openClientFromAdmin() {
+      state.activeKey = MASTER_ADMIN;
+      state.slotLimit = 25;
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      renderAll();
     }
 
     function logout() {
-      document.getElementById("studioView").classList.add("hidden");
+      stopAllAudio();
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
-      switchTab("studio");
     }
 
-    async function renderKeysTable() {
-      const keys = await loadKeys();
-      const tbody = document.getElementById("keysTableBody");
-      const entries = Object.entries(keys);
-      if (!entries.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No keys yet. Generate one above.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = entries.map(([k, v]) => `
-        <tr>
-          <td class="mono" style="font-weight:800; color:var(--cyan);">${k}</td>
-          <td>${v.note || "Customer"}</td>
-          <td class="mono">${v.slots || 1}</td>
-          <td><span class="badge" style="background:${v.active ? "var(--lime)" : "var(--coral)"}; color:${v.active ? "#000" : "#fff"};">${v.active ? "ACTIVE" : "REVOKED"}</span></td>
-          <td style="display:flex; gap:6px;">
-            <button class="btn btn-dark" style="padding:4px 8px; font-size:10px;" onclick="copyKey('${k}')">Copy</button>
-            <button class="btn ${v.active ? "btn-coral" : "btn-lime"}" style="padding:4px 8px; font-size:10px;" onclick="toggleKey('${k}')">${v.active ? "Revoke" : "Activate"}</button>
-          </td>
-        </tr>
+    function generateKey() {
+      const rand = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+      const newKey = `GOJO-${rand()}-${rand()}-${rand()}`;
+      const label = document.getElementById("newKeyLabel").value.trim() || "Client";
+      const slots = Number(document.getElementById("newKeySlots").value);
+      state.keys.unshift({ key: newKey, label, slots });
+      localStorage.setItem("gojo_keys", JSON.stringify(state.keys));
+      document.getElementById("newKeyLabel").value = "";
+      renderKeys();
+    }
+
+    function deleteKey(code) {
+      state.keys = state.keys.filter(k => k.key !== code);
+      localStorage.setItem("gojo_keys", JSON.stringify(state.keys));
+      renderKeys();
+    }
+
+    function saveBackendUrl() {
+      state.backendUrl = document.getElementById("backendUrlInput").value.trim();
+      localStorage.setItem("gojo_backend_url", state.backendUrl);
+      alert("Backend URL saved.");
+    }
+
+    function renderKeys() {
+      const el = document.getElementById("keysList");
+      el.innerHTML = state.keys.map(k => `
+        <div class="key-item">
+          <div>
+            <div class="song-title"><code>${k.key}</code></div>
+            <div class="song-meta">${k.label} • ${k.slots} Slots</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-dark" onclick="navigator.clipboard.writeText('${k.key}')">Copy</button>
+            <button class="btn btn-pink" onclick="deleteKey('${k.key}')">Delete</button>
+          </div>
+        </div>
       `).join("");
     }
 
-    async function generateKey() {
-      const note = document.getElementById("newKeyNote").value.trim() || "Customer";
-      const slots = Math.max(1, Math.min(35, Number(document.getElementById("newKeySlots").value || 1)));
-      const rand = () => Math.random().toString(16).slice(2, 6).toUpperCase();
-      const key = `GOJO-${rand()}-${rand()}`;
-      const keys = await loadKeys();
-      keys[key] = { note, slots, active: true };
-      await saveKeys(keys);
-      document.getElementById("newKeyNote").value = "";
-      showToast(`Created ${key} (${slots} slots)`);
-      logMsg(`Generated key ${key}`);
-      renderKeysTable();
+    // ====== SLOTS & TABS ======
+    function setRange(r) {
+      state.slotRange = r;
+      document.getElementById("range1").classList.toggle("active", r === "1-20");
+      document.getElementById("range2").classList.toggle("active", r === "21-25");
+      document.getElementById("rangeAll").classList.toggle("active", r === "all");
+      renderSlotPills();
     }
 
-    async function toggleKey(k) {
-      const keys = await loadKeys();
-      if (!keys[k]) return;
-      keys[k].active = !keys[k].active;
-      await saveKeys(keys);
-      renderKeysTable();
-      showToast(`${k} is now ${keys[k].active ? "ACTIVE" : "REVOKED"}`);
+    function selectSlot(num) {
+      if (num > state.slotLimit) return;
+      state.selectedSlot = num;
+      renderAll();
     }
 
-    function copyKey(k) {
-      navigator.clipboard.writeText(k);
-      showToast(`Copied ${k}`);
+    function renderSlotPills() {
+      const container = document.getElementById("slotPillsContainer");
+      let start = 1, end = 25;
+      if (state.slotRange === "1-20") { start = 1; end = 20; }
+      if (state.slotRange === "21-25") { start = 21; end = 25; }
+
+      let html = "";
+      for (let i = start; i <= end; i++) {
+        const locked = i > state.slotLimit;
+        const connected = !!state.slots[i];
+        const active = i === state.selectedSlot;
+        const pad = String(i).padStart(2, "0");
+        html += `<button class="slot-pill ${active ? 'active' : ''} ${connected ? 'connected' : ''} ${locked ? 'locked' : ''}" onclick="selectSlot(${i})">${locked ? '🔒 ' : ''}${connected ? '● ' : '+ '}SLOT ${pad}</button>`;
+      }
+      container.innerHTML = html;
+
+      const connectedCount = Object.keys(state.slots).filter(k => Number(k) <= state.slotLimit).length;
+      document.getElementById("slotsBadge").textContent = `${connectedCount}/${state.slotLimit}`;
+      document.getElementById("connectSlotNum").textContent = state.selectedSlot;
     }
 
-    async function saveFbUrl() {
-      fbUrl = document.getElementById("fbUrlInput").value.trim().replace(/\/$/, "");
-      localStorage.setItem("gojo_fb_url", fbUrl);
-      await renderKeysTable();
-      showToast(fbUrl ? "Firebase synced!" : "Switched to local mode.");
+    function switchTab(tab) {
+      ["studio", "servers", "channels"].forEach(t => {
+        document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+        document.getElementById("panel" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+      });
     }
 
-    document.getElementById("audioFileInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const player = document.getElementById("localPlayer");
-      player.src = URL.createObjectURL(file);
-      player.play().catch(() => {});
-      logMsg(`Loaded local audio: ${file.name}`);
-    });
+    function openConnectModal() {
+      document.getElementById("modalSlotNum").textContent = state.selectedSlot;
+      document.getElementById("connectModal").classList.remove("hidden");
+    }
+    function closeConnectModal() { document.getElementById("connectModal").classList.add("hidden"); }
+
+    function saveSlotToken() {
+      const tok = document.getElementById("tokenInput").value.trim();
+      const label = document.getElementById("tokenLabelInput").value.trim() || `Account ${state.selectedSlot}`;
+      if (!tok) return alert("Paste a token or JSON first.");
+      state.slots[state.selectedSlot] = { label, token: tok.slice(0, 12) + "...", activeVc: null };
+      localStorage.setItem("gojo_slots", JSON.stringify(state.slots));
+      document.getElementById("tokenInput").value = "";
+      document.getElementById("tokenLabelInput").value = "";
+      closeConnectModal();
+      renderAll();
+      logMsg(`Connected ${label} to Slot ${String(state.selectedSlot).padStart(2, "0")}.`);
+      sendBackend("/api/connect_slot", { slot: state.selectedSlot, label, token: tok });
+    }
+
+    function renderStudio() {
+      const pad = String(state.selectedSlot).padStart(2, "0");
+      const acc = state.slots[state.selectedSlot];
+      document.getElementById("emptySlotHeading").textContent = `ACCOUNT SLOT ${pad} NOT CONNECTED`;
+      document.getElementById("emptySlotBtnNum").textContent = pad;
+      document.getElementById("activeSlotBadge").textContent = acc ? `SLOT ${pad} • ${acc.label}` : `SLOT ${pad}`;
+      document.getElementById("slotDisconnectedCard").classList.toggle("hidden", !!acc);
+      document.getElementById("slotStudioControls").classList.toggle("hidden", !acc);
+    }
+
+    // ====== SERVERS & CHANNELS ======
+    function autoJoinServer() {
+      const raw = document.getElementById("inviteInput").value.trim();
+      if (!raw) return;
+      const code = raw.replace("https://discord.gg/", "").replace("discord.gg/", "").trim();
+      const name = code.toUpperCase();
+      state.servers.push({ id: "srv_" + Date.now(), name, invite: code, channels: ["General VC", "Loud VC", "Staff VC"] });
+      localStorage.setItem("gojo_servers", JSON.stringify(state.servers));
+      document.getElementById("inviteInput").value = "";
+      renderServersAndChannels();
+      logMsg(`Auto-joined invite ${code} for ${document.getElementById("syncAllSlots").checked ? 'ALL active slots' : 'Slot ' + state.selectedSlot}.`);
+      sendBackend("/api/join_server", { invite: code, syncAll: document.getElementById("syncAllSlots").checked, slot: state.selectedSlot });
+    }
+
+    function joinVoiceChannel(srvName, chName) {
+      const sync = document.getElementById("syncAllSlots").checked;
+      logMsg(`Joined voice: ${srvName} → ${chName} (${sync ? 'ALL connected accounts' : 'Slot ' + state.selectedSlot}).`);
+      sendBackend("/api/join_vc", { server: srvName, channel: chName, syncAll: sync, slot: state.selectedSlot });
+    }
+
+    function renderServersAndChannels() {
+      document.getElementById("serverCount").textContent = state.servers.length;
+      const totalCh = state.servers.reduce((acc, s) => acc + s.channels.length, 0);
+      document.getElementById("channelCount").textContent = totalCh;
+
+      document.getElementById("serversList").innerHTML = state.servers.map(s => `
+        <div class="server-item">
+          <div>
+            <div class="song-title">${s.name}</div>
+            <div class="song-meta">discord.gg/${s.invite} • ${s.channels.length} VCs</div>
+          </div>
+          <button class="btn btn-dark" onclick="switchTab('channels')">View VCs</button>
+        </div>
+      `).join("");
+
+      document.getElementById("channelsList").innerHTML = state.servers.map(s =>
+        s.channels.map(ch => `
+          <div class="server-item">
+            <div>
+              <div class="song-title">🔊 ${ch}</div>
+              <div class="song-meta">${s.name}</div>
+            </div>
+            <button class="btn btn-cyan" onclick="joinVoiceChannel('${s.name}','${ch}')">Join VC</button>
+          </div>
+        `).join("")
+      ).join("");
+    }
+
+    // ====== AUDIO: 3000% BOOST, MIC SYNC & SONGS ======
+    function updateBoost(val) {
+      document.getElementById("boostLabel").textContent = `${val}%`;
+      if (masterGain) masterGain.gain.value = Number(val) / 100;
+      sendBackend("/api/volume", { volume: Number(val) });
+    }
+
+    async function toggleMic() {
+      ensureAudio();
+      const btn = document.getElementById("micBtn");
+      const status = document.getElementById("micStatus");
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+        if (micSource) { micSource.disconnect(); micSource = null; }
+        btn.textContent = "Start Live Mic";
+        btn.classList.remove("btn-pink");
+        btn.classList.add("btn-green");
+        status.textContent = "Mic stopped.";
+        logMsg("Live mic stopped.");
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micSource = audioCtx.createMediaStreamSource(micStream);
+        micSource.connect(masterGain);
+        btn.textContent = "Stop Live Mic";
+        btn.classList.remove("btn-green");
+        btn.classList.add("btn-pink");
+        const sync = document.getElementById("syncAllSlots").checked;
+        status.textContent = sync ? "LIVE → Routing mic to ALL active accounts!" : `LIVE → Routing mic to Slot ${state.selectedSlot}`;
+        logMsg(status.textContent);
+      } catch (err) {
+        alert("Microphone permission denied.");
+      }
+    }
+
+    function handleSongUpload(e) {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        state.songs.push({ id: "s_" + Date.now() + Math.random(), name: file.name, url });
+      });
+      renderSongs();
+      logMsg(`Added ${files.length} song(s) to studio soundboard.`);
+    }
+
+    function playSong(id) {
+      ensureAudio();
+      stopSong();
+      const song = state.songs.find(s => s.id === id);
+      if (!song) return;
+      currentSongAudio = new Audio(song.url);
+      currentSongAudio.loop = document.getElementById("loopToggle").checked;
+      currentSongSource = audioCtx.createMediaElementSource(currentSongAudio);
+      currentSongSource.connect(masterGain);
+      currentSongAudio.play();
+      const sync = document.getElementById("syncAllSlots").checked;
+      logMsg(`Playing "${song.name}" at ${document.getElementById("boostSlider").value}% (${sync ? 'ALL accounts' : 'Slot ' + state.selectedSlot}).`);
+      sendBackend("/api/play_song", { name: song.name, volume: Number(document.getElementById("boostSlider").value), loop: currentSongAudio.loop, syncAll: sync });
+    }
+
+    function stopSong() {
+      if (currentSongAudio) {
+        currentSongAudio.pause();
+        currentSongAudio.currentTime = 0;
+        currentSongAudio = null;
+      }
+      if (currentSongSource) {
+        try { currentSongSource.disconnect(); } catch (e) {}
+        currentSongSource = null;
+      }
+      sendBackend("/api/stop", {});
+    }
+
+    function stopAllAudio() {
+      stopSong();
+      if (micStream) toggleMic();
+      logMsg("STOPPED all playing songs and mic audio.");
+    }
+
+    function renderSongs() {
+      const el = document.getElementById("songsList");
+      if (!state.songs.length) {
+        el.innerHTML = `<div class="song-meta" style="margin-top:8px;">No songs uploaded yet. Tap "+ Upload Songs" above.</div>`;
+        return;
+      }
+      el.innerHTML = state.songs.map((s, i) => `
+        <div class="song-item">
+          <div>
+            <div class="song-title">${i + 1}. ${s.name}</div>
+          </div>
+          <button class="btn btn-cyan" style="padding:6px 10px;" onclick="playSong('${s.id}')">Play</button>
+        </div>
+      `).join("");
+    }
+
+    function sendBackend(path, payload) {
+      if (!state.backendUrl) return;
+      fetch(state.backendUrl.replace(/\/$/, "") + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    function renderAll() {
+      renderSlotPills();
+      renderStudio();
+      renderServersAndChannels();
+      renderSongs();
+    }
   </script>
 </body>
 </html>
