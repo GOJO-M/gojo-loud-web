@@ -564,21 +564,34 @@
       alert("Backend URL saved.");
     }
 
-    function renderKeys() {
+        function renderKeys() {
       const el = document.getElementById("keysList");
-      el.innerHTML = state.keys.map(k => `
-        <div class="key-item">
-          <div>
-            <div class="song-title"><code>${k.key}</code></div>
-            <div class="song-meta">${k.label} • ${k.slots} Slots</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-dark" onclick="navigator.clipboard.writeText('${k.key}')">Copy</button>
-            <button class="btn btn-pink" onclick="deleteKey('${k.key}')">Delete</button>
-          </div>
-        </div>
-      `).join("");
+      if (!el) return;
+      if (!state.keys || !state.keys.length) {
+        el.innerHTML = '<div class="song-meta" style="margin-top:8px;">No keys yet.</div>';
+        return;
+      }
+      el.innerHTML = state.keys.map(k =>
+        '<div class="key-item">' +
+          '<div>' +
+            '<div class="song-title"><code>' + k.key + '</code></div>' +
+            '<div class="song-meta">' + k.label + ' • ' + k.slots + ' Slots</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button class="btn btn-dark" onclick="copyText(\'' + k.key + '\')">Copy</button>' +
+            '<button class="btn btn-pink" onclick="deleteKey(\'' + k.key + '\')">Delete</button>' +
+          '</div>' +
+        '</div>'
+      ).join("");
     }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      alert("Copied: " + txt);
+    }
+
 
     // ====== SLOTS & TABS ======
     function setRange(r) {
