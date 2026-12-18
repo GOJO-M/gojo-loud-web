@@ -432,7 +432,15 @@
     ];
 
     let state = {
-      keys: JSON.parse(localStorage.getItem("gojo_keys") || "null") || DEFAULT_KEYS,
+      keys: (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("gojo_keys") || "[]");
+    return Array.isArray(saved) && saved.length > 0 ? saved : DEFAULT_KEYS;
+  } catch (e) {
+    return DEFAULT_KEYS;
+  }
+})(),
+      
       backendUrl: localStorage.getItem("gojo_backend_url") || "",
       activeKey: null,
       slotLimit: 25,
