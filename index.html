@@ -428,7 +428,7 @@
     // ====== STATE & STORAGE ======
     const MASTER_ADMIN = "GOJO-ADMIN-2026";
     const DEFAULT_KEYS = [
-      { key: "GOJO-25SL-OTSV-2026", label: "Default 25-Slot", slots: 25 }
+      { key: "", label: "Default 25-Slot", slots: 25 }
     ];
 
     let state = {
@@ -447,9 +447,8 @@
       selectedSlot: 1,
       slotRange: "1-20",
       slots: JSON.parse(localStorage.getItem("gojo_slots") || "{}"),
-      servers: JSON.parse(localStorage.getItem("gojo_servers") || JSON.stringify([
-        { id: "srv1", name: "PRIME JODX", invite: "primejodx", channels: ["Lounge VC", "Gojo Raid VC", "Music 3000%"] }
-      ])),
+              servers: JSON.parse(localStorage.getItem("gojo_servers") || "[]"),
+      
       songs: []
     };
 
@@ -675,17 +674,15 @@
     }
 
     // ====== SERVERS & CHANNELS ======
-    function autoJoinServer() {
+        function autoJoinServer() {
       const raw = document.getElementById("inviteInput").value.trim();
       if (!raw) return;
       const code = raw.replace("https://discord.gg/", "").replace("discord.gg/", "").trim();
-      const name = code.toUpperCase();
-      state.servers.push({ id: "srv_" + Date.now(), name, invite: code, channels: ["General VC", "Loud VC", "Staff VC"] });
-      localStorage.setItem("gojo_servers", JSON.stringify(state.servers));
       document.getElementById("inviteInput").value = "";
-      renderServersAndChannels();
-      logMsg(`Auto-joined invite ${code} for ${document.getElementById("syncAllSlots").checked ? 'ALL active slots' : 'Slot ' + state.selectedSlot}.`);
-      sendBackend("/api/join_server", { invite: code, syncAll: document.getElementById("syncAllSlots").checked, slot: state.selectedSlot });
+      const syncAll = document.getElementById("syncAllSlots").checked;
+      logMsg("Joining invite " + code + "...");
+      sendBackend("/api/join_server", { invite: code, syncAll: syncAll, slot: state.selectedSlot });
+      setTimeout(syncRealServers, 2500);
     }
 
     function joinVoiceChannel(srvName, chName) {
